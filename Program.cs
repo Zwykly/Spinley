@@ -9,16 +9,19 @@ namespace Spinley
     {
         static AudioMixer mixer;
 
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             Console.WriteLine("Hello World!");
-            StartAudioEngine();
-            Thread.Sleep(2000);
-            PlaySong("song.mp3");
+            await StartAudioEngine();
 
+            PlaySong("song.mp3");
+            PlaySong("song2.mp3");
+
+            mixer.Dispose();
+            await OwnaudioNet.ShutdownAsync();
         }
 
-        static async void StartAudioEngine()
+        static async Task StartAudioEngine()
         {
             await OwnaudioNet.InitializeAsync();
 
@@ -28,17 +31,15 @@ namespace Spinley
             mixer.Start();
         }
 
-        static async void PlaySong(string songFilename)
+        static void PlaySong(string songFilename)
         {
             var track = new FileSource(songFilename);
             mixer.AddSource(track);
 
-            Console.WriteLine("Playing. Press Enter to stop.");
+            Console.WriteLine("Playing "+ songFilename + ". Press Enter to stop.");
             Console.ReadLine();
 
-            mixer.Dispose();
             track.Dispose();
-            await OwnaudioNet.ShutdownAsync();
         }
     }
 }
